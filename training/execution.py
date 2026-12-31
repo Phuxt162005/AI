@@ -1,7 +1,7 @@
 """Dataset-driven training execution with validation monitoring."""
-import copy
-
 from __future__ import annotations
+
+import copy
 
 from collections.abc import Callable
 
