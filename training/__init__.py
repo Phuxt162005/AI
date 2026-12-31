@@ -11,6 +11,13 @@ from .artifact import ModelArtifact
 from .model_loader import ModelLoader
 from .model_lifecycle import ModelLifecycle
 from .pipeline_runner import TrainingPipelineResult, TrainingPipelineRunner
+from .retraining import (
+    RetrainingTrigger,
+    RetrainingPolicy,
+    RetrainingDecision,
+    RetrainingResult,
+    RetrainingManager,
+)
 
 __all__ = [
     "TrainingConfiguration",
@@ -28,5 +35,12 @@ __all__ = [
     "ModelLoader",
     "ModelLifecycle",
     "TrainingPipelineResult",
-    "TrainingPipelineRunner",
+    "TrainingPipelineRunner", 
+    "RetrainingTrigger",
+    "RetrainingPolicy",
+    "RetrainingDecision",
+    "RetrainingResult",
+    "RetrainingManager",
+
 ]
+
