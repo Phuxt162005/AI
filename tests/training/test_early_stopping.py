@@ -53,6 +53,9 @@ class FakeModel:
 
     def predict(self, inputs):
         return inputs
+    
+    def parameters(self):
+        return []
 
 
 class FakeResourceController:

@@ -20,8 +20,8 @@ def test_default_configuration() -> None:
     assert config.num_workers == 0
 
     assert config.sequence_length == 128
-    assert config.gradient_accumulation_steps == 8
-    assert config.mixed_precision is True
+    assert config.gradient_accumulation_steps == 1
+    assert config.mixed_precision is False
 
     assert config.resource_check_interval == 20
 

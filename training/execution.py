@@ -271,10 +271,23 @@ class TrainingExecutor:
                     best_validation_loss = validation_loss
                     best_epoch = epoch + 1
                     epochs_without_improvement = 0
+                    model = self.training_loop.model
+                    parameters_method = getattr(model, "parameters", None)
+
+                    if not callable(parameters_method):
+                        raise TypeError(
+                            "Model must provide a callable parameters() method "
+                            "to save the best model checkpoint."
+                        )
+
+                    best_parameters = [
+                        Tensor(parameter)
+                        for parameter in parameters_method()
+                    ]
 
                     checkpoint_state = {
-                        "model": self.training_loop.model,
-                        "optimizer": self.training_loop.model.optimizer,
+                        "model_parameters": best_parameters,
+                        "optimizer": model.optimizer,
                         "epoch": epoch + 1,
                         "step": global_step,
                         "validation_loss": validation_loss,
@@ -325,18 +338,23 @@ class TrainingExecutor:
         """Restore best checkpoint parameters into the active model."""
 
         checkpoint = self.training_loop.checkpoint_manager.load(checkpoint_path)
-        best_model = checkpoint.get("model")
-        if best_model is None:
-            raise ValueError("Best checkpoint does not contain a model.")
-        current_parameters = self.training_loop.model.parameters()
-        best_parameters = best_model.parameters()
+        best_parameters = checkpoint.get("model_parameters")
 
+        if best_parameters is None:
+            raise ValueError("Best checkpoint does not contain model parameters.")
+
+        parameters_method = getattr(self.training_loop.model, "parameters", None)
+
+        if not callable(parameters_method):
+            raise TypeError("Active model must provide a callable parameters() method.")
+
+        current_parameters = parameters_method()
         if len(current_parameters) != len(best_parameters):
             raise ValueError("Best checkpoint model parameter count does not match.")
 
         for current, best in zip(current_parameters, best_parameters):
             if current.shape != best.shape:
                 raise ValueError("Best checkpoint parameter shape does not match.")
-
             current._data[:] = best._data
+
         self.training_loop.model.eval()
