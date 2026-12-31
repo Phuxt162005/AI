@@ -120,3 +120,46 @@ def test_metadata_manager_remove():
 
     assert manager.get("meta_remove") is None
     assert manager.count() == 0
+    
+def test_metadata_serializes_datetime_as_iso_format():
+    metadata = MetadataSchema(metadata_id="meta_datetime")
+
+    result = metadata.to_dict()
+
+    assert isinstance(result["created_at"], str)
+    assert result["created_at"]
+    assert result["updated_at"] is None
+
+
+def test_metadata_serializes_attributes_without_exposing_internal_dict():
+    metadata = MetadataSchema(
+        metadata_id="meta_attributes",
+        attributes={"origin": "internal"},
+    )
+
+    result = metadata.to_dict()
+    result["attributes"]["origin"] = "modified"
+
+    assert metadata.attributes["origin"] == "internal"
+
+
+def test_metadata_manager_rejects_invalid_object():
+    manager = MetadataManager()
+
+    with pytest.raises(TypeError):
+        manager.add({"metadata_id": "invalid"})
+
+
+def test_metadata_manager_all_returns_registered_metadata():
+    manager = MetadataManager()
+    first = MetadataSchema(metadata_id="meta_first")
+    second = MetadataSchema(metadata_id="meta_second")
+
+    manager.add(first)
+    manager.add(second)
+
+    result = manager.all()
+
+    assert len(result) == 2
+    assert first in result
+    assert second in result

@@ -52,6 +52,9 @@ class DataRecord:
     def __post_init__(self) -> None:
         if not isinstance(self.record_id, str) or not self.record_id.strip():
             raise ValueError("record_id must be a non-empty string")
+        
+        if self.content is None:
+            raise ValueError("content must not be None")
 
         if not isinstance(self.version, str) or not self.version.strip():
             raise ValueError("version must be a non-empty string")

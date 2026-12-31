@@ -109,3 +109,49 @@ def test_manifest_remove_missing_record():
 
     with pytest.raises(KeyError):
         manifest.remove_record("missing_record")
+        
+def test_manifest_serializes_record_content_and_provenance():
+    manifest = DatasetManifest(
+        manifest_id="manifest_provenance",
+        name="Provenance Dataset",
+    )
+
+    manifest.add_record(
+        DataRecord(
+            record_id="record_provenance",
+            data_type=DataType.TEXT,
+            content="raw sample",
+            source_id="source_001",
+            metadata_id="metadata_001",
+        )
+    )
+
+    result = manifest.to_dict()
+
+    assert result["record_count"] == 1
+    assert result["records"][0]["content"] == "raw sample"
+    assert result["records"][0]["source_id"] == "source_001"
+    assert result["records"][0]["metadata_id"] == "metadata_001"
+
+
+def test_manifest_serializes_empty_records():
+    manifest = DatasetManifest(
+        manifest_id="manifest_empty",
+        name="Empty Dataset",
+    )
+
+    result = manifest.to_dict()
+
+    assert result["record_count"] == 0
+    assert result["records"] == []
+
+
+def test_manifest_rejects_duplicate_ids_in_initial_records():
+    record = create_record("record_duplicate")
+
+    with pytest.raises(ValueError, match="duplicate record IDs"):
+        DatasetManifest(
+            manifest_id="manifest_duplicate_initial",
+            name="Duplicate Dataset",
+            records=[record, record],
+        )

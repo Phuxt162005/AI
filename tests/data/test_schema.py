@@ -119,3 +119,51 @@ def test_record_to_dict_returns_independent_tags_list():
     result["tags"].append("modified")
 
     assert record.tags == ["sample"]
+    
+def test_data_record_preserves_source_and_metadata_references():
+    record = DataRecord(
+        record_id="record_provenance",
+        data_type=DataType.TEXT,
+        content="raw sample",
+        source_id="source_001",
+        metadata_id="metadata_001",
+    )
+
+    result = record.to_dict()
+
+    assert result["source_id"] == "source_001"
+    assert result["metadata_id"] == "metadata_001"
+
+
+def test_data_record_rejects_none_content():
+    with pytest.raises(ValueError, match="content must not be None"):
+        DataRecord(
+            record_id="record_none_content",
+            data_type=DataType.TEXT,
+            content=None,
+        )
+
+
+def test_data_record_serializes_split_as_string():
+    record = DataRecord(
+        record_id="record_split",
+        data_type=DataType.TEXT,
+        content="sample",
+        split=DataSplit.VALIDATION,
+    )
+
+    result = record.to_dict()
+
+    assert result["split"] == "validation"
+
+
+def test_data_record_serializes_none_split():
+    record = DataRecord(
+        record_id="record_no_split",
+        data_type=DataType.TEXT,
+        content="sample",
+    )
+
+    result = record.to_dict()
+
+    assert result["split"] is Nones
