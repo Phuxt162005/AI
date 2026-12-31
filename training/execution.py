@@ -1,4 +1,5 @@
 """Dataset-driven training execution with validation monitoring."""
+import copy
 
 from __future__ import annotations
 
@@ -284,8 +285,8 @@ class TrainingExecutor:
                         Tensor(parameter)
                         for parameter in parameters_method()
                     ]
-
                     checkpoint_state = {
+                        "model": copy.deepcopy(model),
                         "model_parameters": best_parameters,
                         "optimizer": model.optimizer,
                         "epoch": epoch + 1,
