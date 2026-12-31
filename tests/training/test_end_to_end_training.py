@@ -1,9 +1,5 @@
 from examples.training_end_to_end import run_training_demo
 
-from training.model_loader import ModelLoader
-from training.registry import TrainingRegistry
-from training.checkpoint import CheckpointManager
-
 def test_end_to_end_training_learns_and_registers_model(tmp_path):
     result = run_training_demo(tmp_path)
 
@@ -23,6 +19,10 @@ def test_end_to_end_training_learns_and_registers_model(tmp_path):
 
     assert (tmp_path / "registry.json").exists()
     assert (tmp_path / "checkpoints").exists()
+
+    from training.model_loader import ModelLoader
+    from training.registry import TrainingRegistry
+    from training.checkpoint import CheckpointManager
 
     registry = TrainingRegistry(tmp_path / "registry.json")
     checkpoint_manager = CheckpointManager(
