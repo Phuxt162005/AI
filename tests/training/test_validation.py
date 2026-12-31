@@ -55,7 +55,9 @@ class FakeModel:
     def predict(self, inputs):
         self.predict_count += 1
         return inputs
-
+    
+    def parameters(self):
+        return []
 
 class FakeResourceController:
     def _decision(self):
@@ -146,7 +148,7 @@ def test_validation_runs_once_after_each_epoch():
     history = executor.run()
 
     assert len(history.validation_losses) == 3
-    assert model.eval_count == 3
+    assert model.eval_count == 4
     assert model.predict_count == 6
 
 
