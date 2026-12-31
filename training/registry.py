@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+MODEL_STATUSES = {"development", "testing", "staging", "production", "archived"}
+
 def _utc_now() -> str:
     """Return the current UTC timestamp in ISO 8601 format."""
     return datetime.now(timezone.utc).isoformat()
@@ -51,6 +53,7 @@ class ModelVersion:
     checkpoint_path: str
     metrics: dict[str, Any] = field(default_factory=dict)
     description: str | None = None
+    status: str = "development"
     
 @dataclass
 class EvaluationRecord:
@@ -336,3 +339,16 @@ class TrainingRegistry:
             ]
 
         return sorted(evaluations, key=lambda evaluation: evaluation.created_at)
+        
+    def update_model_status(self, model_version: str, status: str) -> ModelVersion:
+        """Update the persisted status of a registered model version."""
+        _validate_text(model_version, "model_version")
+        if status not in MODEL_STATUSES:
+            raise ValueError(f"Invalid model status: {status}")
+        data = self._read()
+        record = data["model_versions"].get(model_version)
+        if record is None:
+            raise KeyError(f"Unknown model version: {model_version}")
+        record["status"] = status
+        self._write(data)
+        return ModelVersion(**record)

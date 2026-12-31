@@ -36,43 +36,42 @@ class VietnameseIntentModel(ModelInterface):
     def _tokenize(text: str) -> list[str]:
         return re.findall(r"\w+", text.lower(), flags=re.UNICODE)
 
+    def load(self, source: str | None = None) -> None:
+        """Load a registered Vietnamese intent model artifact."""
 
-def load(self, source: str | None = None) -> None:
-    """Load a registered Vietnamese intent model artifact."""
+        if not isinstance(source, str) or not source.strip():
+            raise ValueError("source must be a registered model version.")
 
-    if not isinstance(source, str) or not source.strip():
-        raise ValueError("source must be a registered model version.")
+        artifact = self.model_loader.load_artifact(source)
 
-    artifact = self.model_loader.load_artifact(source)
+        vocabulary = artifact.metadata.get("vocabulary")
+        labels = artifact.metadata.get("labels")
 
-    vocabulary = artifact.metadata.get("vocabulary")
-    labels = artifact.metadata.get("labels")
+        if not isinstance(vocabulary, dict) or not vocabulary:
+            raise ValueError("Checkpoint does not contain a valid vocabulary.")
 
-    if not isinstance(vocabulary, dict) or not vocabulary:
-        raise ValueError("Checkpoint does not contain a valid vocabulary.")
+        if not isinstance(labels, list) or not labels:
+            raise ValueError("Checkpoint does not contain valid labels.")
 
-    if not isinstance(labels, list) or not labels:
-        raise ValueError("Checkpoint does not contain valid labels.")
+        if not all(
+            isinstance(token, str)
+            and isinstance(index, int)
+            and not isinstance(index, bool)
+            for token, index in vocabulary.items()
+        ):
+            raise ValueError("Checkpoint vocabulary has an invalid format.")
 
-    if not all(
-        isinstance(token, str)
-        and isinstance(index, int)
-        and not isinstance(index, bool)
-        for token, index in vocabulary.items()
-    ):
-        raise ValueError("Checkpoint vocabulary has an invalid format.")
+        if not all(
+            isinstance(label, str) and label
+            for label in labels
+        ):
+            raise ValueError("Checkpoint labels have an invalid format.")
 
-    if not all(
-        isinstance(label, str) and label
-        for label in labels
-    ):
-        raise ValueError("Checkpoint labels have an invalid format.")
-
-    self._model = artifact.model
-    self._vocabulary = vocabulary
-    self._labels = labels
-    self._model_version = artifact.model_version
-    self._checkpoint_path = artifact.checkpoint_path
+        self._model = artifact.model
+        self._vocabulary = vocabulary
+        self._labels = labels
+        self._model_version = artifact.model_version
+        self._checkpoint_path = artifact.checkpoint_path
 
     def predict(self, inputs: Any) -> str:
         """Predict the intent label for one Vietnamese text input."""
