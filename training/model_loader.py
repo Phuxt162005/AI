@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from self_built.model import Model
+from training.artifact import ModelArtifact
 from training.checkpoint import CheckpointManager
 from training.registry import TrainingRegistry
 
@@ -34,7 +35,6 @@ class ModelLoader:
         checkpoint_path = Path(registered_model.checkpoint_path)
 
         checkpoint = self.checkpoint_manager.load(checkpoint_path)
-
         model = checkpoint.get("model")
 
         if not isinstance(model, Model):
@@ -44,11 +44,30 @@ class ModelLoader:
 
         return checkpoint
 
+    def load_artifact(self, model_version: str) -> ModelArtifact:
+        """Load a complete model artifact for AI Core integration."""
+
+        registered_model = self.registry.get_model(model_version)
+        checkpoint = self.load_checkpoint(model_version)
+
+        model = checkpoint["model"]
+        model.eval()
+
+        metadata = {
+            key: value
+            for key, value in checkpoint.items()
+            if key != "model"
+        }
+
+        return ModelArtifact(
+            model=model,
+            model_version=registered_model.model_version,
+            checkpoint_path=Path(registered_model.checkpoint_path),
+            metadata=metadata,
+        )
+
     def load_model(self, model_version: str) -> Model:
         """Load a registered model and prepare it for inference."""
 
-        checkpoint = self.load_checkpoint(model_version)
-        model = checkpoint["model"]
-
-        model.eval()
-        return model
+        artifact = self.load_artifact(model_version)
+        return artifact.model
