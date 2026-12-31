@@ -143,7 +143,6 @@ def test_data_record_rejects_none_content():
             content=None,
         )
 
-
 def test_data_record_serializes_split_as_string():
     record = DataRecord(
         record_id="record_split",
@@ -156,7 +155,6 @@ def test_data_record_serializes_split_as_string():
 
     assert result["split"] == "validation"
 
-
 def test_data_record_serializes_none_split():
     record = DataRecord(
         record_id="record_no_split",
@@ -166,4 +164,4 @@ def test_data_record_serializes_none_split():
 
     result = record.to_dict()
 
-    assert result["split"] is Nones
+    assert result["split"] is None
