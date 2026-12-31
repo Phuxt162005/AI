@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 import pytest
+import copy
 
 from data.dataset.dataset import DatasetRecord, TrainingDataset
 from self_built.tensor import Tensor
