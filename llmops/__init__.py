@@ -4,6 +4,7 @@
 from .registry import LLMRun, LLMRunRegistry
 from .monitoring import LLMOpsMonitor, LLMOpsSummary
 from .prompt_versioning import PromptVersion, PromptVersionRegistry
+from .prompt_evaluation import (PromptEvaluationCase, PromptEvaluationResult, PromptEvaluationRegistry, PromptEvaluationPipeline)
 
 __all__ = [
     "LLMRun",
@@ -12,4 +13,8 @@ __all__ = [
     "LLMOpsSummary",
     "PromptVersion",
     "PromptVersionRegistry",
+    "PromptEvaluationCase",
+    "PromptEvaluationResult",
+    "PromptEvaluationRegistry",
+    "PromptEvaluationPipeline",
 ]
