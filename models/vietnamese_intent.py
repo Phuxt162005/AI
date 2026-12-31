@@ -10,8 +10,8 @@ from core.interfaces import ModelInterface
 from self_built.model import Model
 from self_built.tensor import Tensor
 from training.checkpoint import CheckpointManager
+from training.model_loader import ModelLoader
 from training.registry import TrainingRegistry
-
 
 class VietnameseIntentModel(ModelInterface):
     """Expose the trained Vietnamese intent classifier through ModelInterface."""
@@ -25,7 +25,7 @@ class VietnameseIntentModel(ModelInterface):
             raise TypeError("registry must be a TrainingRegistry.")
 
         self.registry = registry
-        self.checkpoint_manager = checkpoint_manager or CheckpointManager()
+        self.model_loader = ModelLoader(registry=registry, checkpoint_manager=checkpoint_manager)
         self._model: Model | None = None
         self._vocabulary: dict[str, int] = {}
         self._labels: list[str] = []
@@ -36,20 +36,17 @@ class VietnameseIntentModel(ModelInterface):
     def _tokenize(text: str) -> list[str]:
         return re.findall(r"\w+", text.lower(), flags=re.UNICODE)
 
+
     def load(self, source: str | None = None) -> None:
-        """Load a registered model version by its version identifier."""
+        """Load a registered model version through ModelLoader."""
+
         if not isinstance(source, str) or not source.strip():
             raise ValueError("source must be a registered model version.")
 
         registered_model = self.registry.get_model(source)
-        checkpoint_path = Path(registered_model.checkpoint_path)
-        checkpoint = self.checkpoint_manager.load(checkpoint_path)
-        model = checkpoint.get("model")
+        checkpoint = self.model_loader.load_checkpoint(source)
         vocabulary = checkpoint.get("vocabulary")
         labels = checkpoint.get("labels")
-
-        if not isinstance(model, Model):
-            raise ValueError("Checkpoint does not contain a valid ProjectAI Model.")
 
         if not isinstance(vocabulary, dict) or not vocabulary:
             raise ValueError("Checkpoint does not contain a valid vocabulary.")
@@ -63,15 +60,23 @@ class VietnameseIntentModel(ModelInterface):
         ):
             raise ValueError("Checkpoint vocabulary has an invalid format.")
 
-        if not all(isinstance(label, str) and label for label in labels):
+        if not all(
+            isinstance(label, str) and label
+            for label in labels
+        ):
             raise ValueError("Checkpoint labels have an invalid format.")
 
+        model = checkpoint["model"]
         model.eval()
+
         self._model = model
         self._vocabulary = vocabulary
         self._labels = labels
         self._model_version = source
-        self._checkpoint_path = checkpoint_path
+        self._checkpoint_path = Path(
+            registered_model.checkpoint_path
+        )
+
 
     def predict(self, inputs: Any) -> str:
         """Predict the intent label for one Vietnamese text input."""
